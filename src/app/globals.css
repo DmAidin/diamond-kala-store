@@ -2,23 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Light theme (default) */
+:root,
+.light {
+  --color-base: 250 249 246;
+  --color-base-panel: 255 255 255;
+  --color-base-raised: 243 241 234;
+  --color-base-line: 224 220 209;
+
+  --color-gold: 176 122 42;
+  --color-gold-soft: 199 148 68;
+  --color-gold-dim: 138 106 52;
+
+  --color-ink: 27 31 23;
+  --color-ink-muted: 92 100 84;
+  --color-ink-faint: 140 146 130;
+
+  --color-signal-ok: 39 128 84;
+  --color-signal-warn: 176 122 30;
+  --color-signal-bad: 176 62 46;
+}
+
+/* Dark theme */
+.dark {
+  --color-base: 18 22 26;
+  --color-base-panel: 25 31 27;
+  --color-base-raised: 32 40 31;
+  --color-base-line: 44 54 46;
+
+  --color-gold: 212 162 76;
+  --color-gold-soft: 232 194 126;
+  --color-gold-dim: 138 106 52;
+
+  --color-ink: 236 239 233;
+  --color-ink-muted: 149 163 152;
+  --color-ink-faint: 92 105 96;
+
+  --color-signal-ok: 95 191 140;
+  --color-signal-warn: 224 169 75;
+  --color-signal-bad: 217 97 79;
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: #12161A;
-  color: #ECEFE9;
+  background-color: rgb(var(--color-base));
+  color: rgb(var(--color-ink));
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 ::selection {
-  background-color: #D4A24C;
-  color: #12161A;
+  background-color: rgb(var(--color-gold));
+  color: rgb(var(--color-base));
 }
 
-/* visible keyboard focus everywhere */
 :focus-visible {
-  outline: 2px solid #D4A24C;
+  outline: 2px solid rgb(var(--color-gold));
   outline-offset: 2px;
 }
 
@@ -32,30 +73,35 @@ body {
   }
 }
 
-/* scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #12161A;
+  background: rgb(var(--color-base));
 }
 ::-webkit-scrollbar-thumb {
-  background: #2C362E;
+  background: rgb(var(--color-base-line));
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #8A6A34;
+  background: rgb(var(--color-gold-dim));
 }
 
-/* signature: circuit trace pulse used sparingly in the hero */
 @keyframes trace-pulse {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 .trace-line {
   height: 1px;
-  background: linear-gradient(90deg, transparent, #D4A24C 45%, #E8C27E 50%, #D4A24C 55%, transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--color-gold)) 45%,
+    rgb(var(--color-gold-soft)) 50%,
+    rgb(var(--color-gold)) 55%,
+    transparent
+  );
   background-size: 200% 100%;
   animation: trace-pulse 4.5s ease-in-out infinite;
 }
@@ -68,12 +114,11 @@ body {
   animation: fade-up 0.5s ease-out both;
 }
 
-/* spec-sheet style table rows, used across product detail / admin */
 .spec-row {
   display: flex;
   justify-content: space-between;
   padding: 0.6rem 0;
-  border-bottom: 1px solid #2C362E;
+  border-bottom: 1px solid rgb(var(--color-base-line));
   font-family: var(--font-mono), monospace;
   font-size: 0.85rem;
 }

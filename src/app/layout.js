@@ -1,6 +1,7 @@
 import "./globals.css";
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import { Providers } from "./providers";
+import { ThemeProvider } from "./theme-provider";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
@@ -23,7 +24,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fa" dir="rtl" className={`${display.variable} ${mono.variable}`}>
+    <html lang="fa" dir="rtl" className={`${display.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -34,12 +35,15 @@ export default function RootLayout({ children }) {
       <body
         className="bg-base text-ink font-body min-h-screen flex flex-col"
         style={{ "--font-body": "'Vazirmatn', var(--font-display), sans-serif" }}
+        suppressHydrationWarning
       >
-        <Providers>
-          <Navbar />
-          <div className="flex-1">{children}</div>
-          <Footer />
-        </Providers>
+        <ThemeProvider>
+          <Providers>
+            <Navbar />
+            <div className="flex-1">{children}</div>
+            <Footer />
+          </Providers>
+        </ThemeProvider>
       </body>
     </html>
   );

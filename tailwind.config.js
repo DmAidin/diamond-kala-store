@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: "class",
   content: [
     "./src/app/**/*.{js,jsx}",
     "./src/**/*.{js,jsx}",
@@ -8,25 +9,25 @@ module.exports = {
     extend: {
       colors: {
         base: {
-          DEFAULT: "#12161A",
-          panel: "#191F1B",
-          raised: "#20281F",
-          line: "#2C362E",
+          DEFAULT: "rgb(var(--color-base) / <alpha-value>)",
+          panel: "rgb(var(--color-base-panel) / <alpha-value>)",
+          raised: "rgb(var(--color-base-raised) / <alpha-value>)",
+          line: "rgb(var(--color-base-line) / <alpha-value>)",
         },
         gold: {
-          DEFAULT: "#D4A24C",
-          soft: "#E8C27E",
-          dim: "#8A6A34",
+          DEFAULT: "rgb(var(--color-gold) / <alpha-value>)",
+          soft: "rgb(var(--color-gold-soft) / <alpha-value>)",
+          dim: "rgb(var(--color-gold-dim) / <alpha-value>)",
         },
         ink: {
-          DEFAULT: "#ECEFE9",
-          muted: "#95A398",
-          faint: "#5C6960",
+          DEFAULT: "rgb(var(--color-ink) / <alpha-value>)",
+          muted: "rgb(var(--color-ink-muted) / <alpha-value>)",
+          faint: "rgb(var(--color-ink-faint) / <alpha-value>)",
         },
         signal: {
-          ok: "#5FBF8C",
-          warn: "#E0A94B",
-          bad: "#D9614F",
+          ok: "rgb(var(--color-signal-ok) / <alpha-value>)",
+          warn: "rgb(var(--color-signal-warn) / <alpha-value>)",
+          bad: "rgb(var(--color-signal-bad) / <alpha-value>)",
         },
       },
       fontFamily: {

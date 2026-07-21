@@ -144,15 +144,15 @@ export default function CheckoutPage() {
       <style jsx global>{`
         .input {
           width: 100%;
-          background: #12161a;
-          border: 1px solid #2c362e;
+          background: rgb(var(--color-base));
+          border: 1px solid rgb(var(--color-base-line));
           border-radius: 2px;
           padding: 0.7rem 1rem;
-          color: #ecefe9;
+          color: rgb(var(--color-ink));
         }
         .input:focus {
           outline: none;
-          border-color: #d4a24c;
+          border-color: rgb(var(--color-gold));
         }
       `}</style>
     </main>
