@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #12161A;
+  color: #ECEFE9;
+}
+
+::selection {
+  background-color: #D4A24C;
+  color: #12161A;
+}
+
+/* visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid #D4A24C;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #12161A;
+}
+::-webkit-scrollbar-thumb {
+  background: #2C362E;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8A6A34;
+}
+
+/* signature: circuit trace pulse used sparingly in the hero */
+@keyframes trace-pulse {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.trace-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #D4A24C 45%, #E8C27E 50%, #D4A24C 55%, transparent);
+  background-size: 200% 100%;
+  animation: trace-pulse 4.5s ease-in-out infinite;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fade-up 0.5s ease-out both;
+}
+
+/* spec-sheet style table rows, used across product detail / admin */
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #2C362E;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.85rem;
+}
+.spec-row:last-child {
+  border-bottom: none;
+}
