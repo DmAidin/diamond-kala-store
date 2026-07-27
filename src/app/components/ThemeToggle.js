@@ -7,6 +7,7 @@ export default function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
+  // avoid a light/dark mismatch flash between server and client render
   useEffect(() => setMounted(true), []);
 
   if (!mounted) {

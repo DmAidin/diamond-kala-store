@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "../auth/[...nextauth]/route";
 import { connectToDB } from "../../../utils/database";
 import Order from "../../../models/order";
+import Coupon from "../../../models/coupon";
 
 // GET: list the current user's own orders
 export async function GET() {
@@ -23,7 +24,8 @@ export async function GET() {
   }
 }
 
-// POST: create a new pending order from the client-side cart
+// POST: create a new pending order from the client-side cart.
+// Coupon is re-validated here server-side so a tampered client can't grant itself a discount.
 export async function POST(request) {
   const session = await getServerSession(authOptions);
   if (!session) {
@@ -32,15 +34,36 @@ export async function POST(request) {
 
   try {
     const body = await request.json();
-    const { items, receiver } = body;
+    const { items, receiver, couponCode } = body;
 
     if (!Array.isArray(items) || items.length === 0) {
       return new Response(JSON.stringify({ error: "سبد خرید خالی است" }), { status: 400 });
     }
+    if (!receiver?.fullName?.trim() || !receiver?.phone?.trim() || !receiver?.address?.trim()) {
+      return new Response(JSON.stringify({ error: "اطلاعات گیرنده کامل نیست" }), { status: 400 });
+    }
 
-    const totalPrice = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    let discount = 0;
+    let appliedCode = "";
 
     await connectToDB();
+
+    if (couponCode?.trim()) {
+      const coupon = await Coupon.findOne({ code: couponCode.trim().toUpperCase() });
+      const valid =
+        coupon &&
+        coupon.active &&
+        (!coupon.expiresAt || new Date(coupon.expiresAt) >= new Date()) &&
+        subtotal >= coupon.minOrderTotal;
+      if (valid) {
+        discount = coupon.type === "percent" ? Math.round((subtotal * coupon.value) / 100) : coupon.value;
+        appliedCode = coupon.code;
+      }
+    }
+
+    const totalPrice = Math.max(subtotal - discount, 0);
+
     const order = await Order.create({
       userId: session.user.id,
       items: items.map((i) => ({
@@ -49,7 +72,10 @@ export async function POST(request) {
         price: i.price,
         quantity: i.quantity,
       })),
+      subtotal,
+      discount,
       totalPrice,
+      couponCode: appliedCode,
       receiver,
       status: "pending",
     });

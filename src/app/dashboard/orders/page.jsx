@@ -4,9 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 const statusMap = {
-  paid: { label: "پرداخت‌شده", cls: "text-signal-ok border-signal-ok" },
   pending: { label: "در انتظار پرداخت", cls: "text-signal-warn border-signal-warn" },
+  paid: { label: "پرداخت‌شده", cls: "text-signal-ok border-signal-ok" },
+  processing: { label: "در حال آماده‌سازی", cls: "text-gold border-gold" },
+  shipped: { label: "ارسال‌شده", cls: "text-gold border-gold" },
+  delivered: { label: "تحویل داده‌شده", cls: "text-signal-ok border-signal-ok" },
   failed: { label: "ناموفق", cls: "text-signal-bad border-signal-bad" },
+  cancelled: { label: "لغوشده", cls: "text-signal-bad border-signal-bad" },
 };
 
 export default function OrdersPage() {
@@ -38,7 +42,11 @@ export default function OrdersPage() {
           {orders.map((order) => {
             const s = statusMap[order.status] || statusMap.pending;
             return (
-              <div key={order._id} className="bg-base-panel border border-base-line rounded-sm p-5">
+              <Link
+                key={order._id}
+                href={`/dashboard/orders/${order._id}`}
+                className="block bg-base-panel border border-base-line rounded-sm p-5 hover:border-gold/50 transition-colors"
+              >
                 <div className="flex items-center justify-between mb-3">
                   <span className="font-mono text-ink-faint text-sm">
                     سفارش #{order._id.slice(-6)}
@@ -59,7 +67,7 @@ export default function OrdersPage() {
                     {order.totalPrice.toLocaleString()} تومان
                   </span>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>

@@ -13,11 +13,12 @@ export default async function AdminDashboardPage() {
   if (session.user.role !== "admin") redirect("/auth/unauthorized");
 
   await connectToDB();
-  const [usersCount, productsCount, ordersCount, revenueAgg] = await Promise.all([
+  const [usersCount, productsCount, ordersCount, revenueAgg, lowStock] = await Promise.all([
     prisma.user.count(),
     Product.countDocuments(),
     Order.countDocuments({ status: "paid" }),
     Order.aggregate([{ $match: { status: "paid" } }, { $group: { _id: null, sum: { $sum: "$totalPrice" } } }]),
+    Product.find({ stock: { $lte: 5 } }).sort({ stock: 1 }).limit(6),
   ]);
   const revenue = revenueAgg[0]?.sum || 0;
 
@@ -25,7 +26,7 @@ export default async function AdminDashboardPage() {
     <main className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
       <div className="flex flex-col sm:flex-row gap-8">
         <aside className="w-full sm:w-56 shrink-0">
-          <nav className="flex sm:flex-col gap-2 text-sm">
+          <nav className="flex flex-wrap sm:flex-col gap-2 text-sm">
             <Link href="/admin" className="px-4 py-2 rounded-sm bg-base-panel border border-gold/50 text-gold">
               نمای کلی
             </Link>
@@ -34,6 +35,15 @@ export default async function AdminDashboardPage() {
             </Link>
             <Link href="/admin/orders" className="px-4 py-2 rounded-sm border border-base-line text-ink-muted hover:border-gold/50">
               سفارش‌ها
+            </Link>
+            <Link href="/admin/coupons" className="px-4 py-2 rounded-sm border border-base-line text-ink-muted hover:border-gold/50">
+              کدهای تخفیف
+            </Link>
+            <Link href="/admin/users" className="px-4 py-2 rounded-sm border border-base-line text-ink-muted hover:border-gold/50">
+              کاربران
+            </Link>
+            <Link href="/admin/messages" className="px-4 py-2 rounded-sm border border-base-line text-ink-muted hover:border-gold/50">
+              پیام‌ها
             </Link>
           </nav>
         </aside>
@@ -44,12 +54,26 @@ export default async function AdminDashboardPage() {
             <p className="text-ink-muted text-sm mt-2">خوش آمدی، {session.user.name}</p>
           </header>
 
-          <section className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+          <section className="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
             <Stat label="کاربران" value={usersCount} />
             <Stat label="محصولات" value={productsCount} />
             <Stat label="سفارش‌های پرداخت‌شده" value={ordersCount} />
             <Stat label="درآمد (تومان)" value={revenue.toLocaleString()} accent />
           </section>
+
+          {lowStock.length > 0 && (
+            <section>
+              <h2 className="font-display text-lg text-ink mb-4">موجودی رو به اتمام</h2>
+              <div className="bg-base-panel border border-signal-warn/40 rounded-sm divide-y divide-base-line">
+                {lowStock.map((p) => (
+                  <div key={p._id} className="flex items-center justify-between px-5 py-3 text-sm">
+                    <span className="text-ink">{p.name}</span>
+                    <span className="text-signal-warn font-mono">{p.stock} عدد باقی‌مانده</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </main>

@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Light theme (default) */
+/* Light theme (default — used when no preference is saved yet) */
 :root,
 .light {
   --color-base: 250 249 246;
@@ -58,6 +58,7 @@ body {
   color: rgb(var(--color-base));
 }
 
+/* visible keyboard focus everywhere */
 :focus-visible {
   outline: 2px solid rgb(var(--color-gold));
   outline-offset: 2px;
@@ -73,6 +74,7 @@ body {
   }
 }
 
+/* scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -88,6 +90,7 @@ body {
   background: rgb(var(--color-gold-dim));
 }
 
+/* signature: circuit trace pulse used sparingly in the hero */
 @keyframes trace-pulse {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
@@ -114,6 +117,7 @@ body {
   animation: fade-up 0.5s ease-out both;
 }
 
+/* spec-sheet style table rows, used across product detail / admin */
 .spec-row {
   display: flex;
   justify-content: space-between;

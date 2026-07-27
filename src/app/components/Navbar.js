@@ -50,6 +50,7 @@ export default function Navbar() {
 
           <div className="flex items-center gap-3">
             <ThemeToggle />
+
             <Link
               href="/cart"
               className="relative w-10 h-10 flex items-center justify-center rounded-sm border border-base-line text-ink hover:border-gold hover:text-gold transition-colors"

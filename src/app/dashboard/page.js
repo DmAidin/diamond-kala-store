@@ -25,6 +25,9 @@ export default async function DashboardPage() {
             <Link href="/dashboard/orders" className="px-4 py-2 rounded-sm border border-base-line text-ink-muted hover:border-gold/50">
               سفارش‌ها
             </Link>
+            <Link href="/dashboard/wishlist" className="px-4 py-2 rounded-sm border border-base-line text-ink-muted hover:border-gold/50">
+              علاقه‌مندی‌ها
+            </Link>
             <Link href="/dashboard/profile" className="px-4 py-2 rounded-sm border border-base-line text-ink-muted hover:border-gold/50">
               پروفایل
             </Link>

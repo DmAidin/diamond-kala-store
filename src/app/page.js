@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import ProductCard from "./components/ProductCard";
 
@@ -16,12 +17,22 @@ const categories = [
   { slug: "case", label: "کیس" },
 ];
 
+const faqs = [
+  { q: "روش‌های پرداخت چیست؟", a: "پرداخت به‌صورت آنلاین و از طریق درگاه بانکی معتبر انجام می‌شود." },
+  { q: "زمان ارسال سفارش چقدر است؟", a: "سفارش‌ها معمولاً ۲ تا ۴ روز کاری پس از تایید پرداخت ارسال می‌شوند." },
+  { q: "آیا محصولات گارانتی دارند؟", a: "بله، محصولات دارای گارانتی اصالت و سلامت فیزیکی هستند." },
+  { q: "امکان مرجوعی کالا هست؟", a: "در صورت عدم مطابقت کالا با سفارش، امکان مرجوعی طبق قوانین فروشگاه وجود دارد." },
+];
+
 function StoreBody() {
   const searchParams = useSearchParams();
   const activeCategory = searchParams.get("category");
+  const { data: session } = useSession();
   const [products, setProducts] = useState([]);
+  const [wishlistIds, setWishlistIds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("newest");
 
   useEffect(() => {
     setLoading(true);
@@ -35,9 +46,24 @@ function StoreBody() {
       .catch(() => setLoading(false));
   }, [activeCategory]);
 
-  const visible = products.filter((p) =>
-    p.name.toLowerCase().includes(search.toLowerCase())
-  );
+  useEffect(() => {
+    if (!session) {
+      setWishlistIds([]);
+      return;
+    }
+    fetch("/api/wishlist")
+      .then((res) => res.json())
+      .then((data) => setWishlistIds(Array.isArray(data) ? data.map((p) => p._id) : []))
+      .catch(() => {});
+  }, [session]);
+
+  const visible = products
+    .filter((p) => p.name.toLowerCase().includes(search.toLowerCase()))
+    .sort((a, b) => {
+      if (sort === "price-asc") return a.price - b.price;
+      if (sort === "price-desc") return b.price - a.price;
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
 
   return (
     <main>
@@ -61,6 +87,14 @@ function StoreBody() {
             مشاهده محصولات
           </a>
         </div>
+      </section>
+
+      {/* Trust badges */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <TrustBadge title="گارانتی اصالت" text="ضمانت سلامت فیزیکی کالا" />
+        <TrustBadge title="پرداخت امن" text="درگاه بانکی رمزنگاری‌شده" />
+        <TrustBadge title="ارسال سریع" text="۲ تا ۴ روز کاری" />
+        <TrustBadge title="پشتیبانی مستقیم" text="پاسخ‌گویی به سوالات شما" />
       </section>
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 overflow-x-auto">
@@ -98,13 +132,24 @@ function StoreBody() {
               ? categories.find((c) => c.slug === activeCategory)?.label
               : "همه محصولات"}
           </h2>
-          <input
-            type="text"
-            placeholder="جستجوی محصول..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="bg-base-panel border border-base-line rounded-sm px-4 py-2 text-sm text-ink w-full sm:w-64 focus:outline-none focus:border-gold"
-          />
+          <div className="flex gap-3">
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              className="bg-base-panel border border-base-line rounded-sm px-3 py-2 text-sm text-ink focus:outline-none focus:border-gold"
+            >
+              <option value="newest">جدیدترین</option>
+              <option value="price-asc">ارزان‌ترین</option>
+              <option value="price-desc">گران‌ترین</option>
+            </select>
+            <input
+              type="text"
+              placeholder="جستجوی محصول..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="bg-base-panel border border-base-line rounded-sm px-4 py-2 text-sm text-ink w-full sm:w-64 focus:outline-none focus:border-gold"
+            />
+          </div>
         </div>
 
         {loading ? (
@@ -114,12 +159,37 @@ function StoreBody() {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
             {visible.map((product) => (
-              <ProductCard key={product._id || product.id} product={product} />
+              <ProductCard key={product._id || product.id} product={product} wishlistIds={wishlistIds} />
             ))}
           </div>
         )}
       </section>
+
+      {/* FAQ */}
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-24">
+        <h2 className="font-display text-2xl text-ink mb-6">سوالات متداول</h2>
+        <div className="space-y-3">
+          {faqs.map((f, i) => (
+            <details key={i} className="bg-base-panel border border-base-line rounded-sm p-4 group">
+              <summary className="cursor-pointer text-ink font-medium list-none flex justify-between items-center">
+                {f.q}
+                <span className="text-gold group-open:rotate-45 transition-transform">+</span>
+              </summary>
+              <p className="text-ink-muted text-sm mt-3 leading-6">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
     </main>
+  );
+}
+
+function TrustBadge({ title, text }) {
+  return (
+    <div className="border border-base-line rounded-sm p-4 text-center bg-base-panel">
+      <p className="text-gold font-display text-sm mb-1">{title}</p>
+      <p className="text-ink-faint text-xs">{text}</p>
+    </div>
   );
 }
 
