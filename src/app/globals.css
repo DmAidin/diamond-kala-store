@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Light theme (default — used when no preference is saved yet) */
+/* Light theme (default) */
 :root,
 .light {
   --color-base: 250 249 246;
@@ -58,66 +58,84 @@ body {
   color: rgb(var(--color-base));
 }
 
-/* visible keyboard focus everywhere */
 :focus-visible {
   outline: 2px solid rgb(var(--color-gold));
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
 }
 
-/* scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: rgb(var(--color-base));
-}
-::-webkit-scrollbar-thumb {
-  background: rgb(var(--color-base-line));
-  border-radius: 8px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--color-gold-dim));
-}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: rgb(var(--color-base)); }
+::-webkit-scrollbar-thumb { background: rgb(var(--color-base-line)); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--color-gold-dim)); }
 
-/* signature: circuit trace pulse used sparingly in the hero */
 @keyframes trace-pulse {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 .trace-line {
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(var(--color-gold)) 45%,
-    rgb(var(--color-gold-soft)) 50%,
-    rgb(var(--color-gold)) 55%,
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, rgb(var(--color-gold)) 45%, rgb(var(--color-gold-soft)) 50%, rgb(var(--color-gold)) 55%, transparent);
   background-size: 200% 100%;
   animation: trace-pulse 4.5s ease-in-out infinite;
+}
+
+/* signature: a thin spectral sliver, like light splitting off a cut facet.
+   Used once per section, never as a background — a rare flourish, not noise. */
+.prism-line {
+  height: 2px;
+  background: linear-gradient(90deg,
+    transparent,
+    rgb(var(--color-gold)) 15%,
+    #d6b8e8 35%,
+    #a9c9f5 50%,
+    #9fe0c9 65%,
+    rgb(var(--color-gold)) 85%,
+    transparent
+  );
+  opacity: 0.8;
 }
 
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.fade-up {
-  animation: fade-up 0.5s ease-out both;
+.fade-up { animation: fade-up 0.5s ease-out both; }
+
+/* signature: diamond-cut corners — a literal nod to the store's name,
+   used on product imagery and feature panels, never on dense text blocks */
+.facet {
+  clip-path: polygon(
+    16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px
+  );
+}
+.facet-sm {
+  clip-path: polygon(
+    8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px
+  );
 }
 
-/* spec-sheet style table rows, used across product detail / admin */
+/* signature: a light sweep that crosses product art on hover, like a facet
+   catching the light. One motion, not a loop — feels premium, not busy. */
+.facet-shine { position: relative; overflow: hidden; }
+.facet-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.35) 50%, transparent 60%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+}
+.facet-shine:hover::after { transform: translateX(120%); }
+
 .spec-row {
   display: flex;
   justify-content: space-between;
@@ -126,6 +144,4 @@ body {
   font-family: var(--font-mono), monospace;
   font-size: 0.85rem;
 }
-.spec-row:last-child {
-  border-bottom: none;
-}
+.spec-row:last-child { border-bottom: none; }

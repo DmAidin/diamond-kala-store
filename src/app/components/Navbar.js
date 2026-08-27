@@ -1,54 +1,124 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useSelector } from "react-redux";
 import ThemeToggle from "./ThemeToggle";
-
-const categories = [
-  { slug: "cpu", label: "پردازنده" },
-  { slug: "gpu", label: "کارت گرافیک" },
-  { slug: "motherboard", label: "مادربرد" },
-  { slug: "ram", label: "رم" },
-  { slug: "storage", label: "حافظه" },
-  { slug: "cooling", label: "خنک‌کننده" },
-  { slug: "psu", label: "پاور" },
-  { slug: "case", label: "کیس" },
-];
 
 export default function Navbar() {
   const { data: session, status } = useSession();
   const totalQuantity = useSelector((state) => state.cart.totalQuantity);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [query, setQuery] = useState("");
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const searchBoxRef = useRef(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    fetch("/api/categories")
+      .then((res) => res.json())
+      .then((data) => setCategories(data.categories || []))
+      .catch(() => {});
+  }, []);
+
+  // live search suggestions, debounced
+  useEffect(() => {
+    if (!query.trim()) {
+      setSuggestions([]);
+      return;
+    }
+    const id = setTimeout(() => {
+      fetch(`/api/products?q=${encodeURIComponent(query.trim())}`)
+        .then((res) => res.json())
+        .then((data) => setSuggestions(Array.isArray(data) ? data.slice(0, 5) : []))
+        .catch(() => {});
+    }, 250);
+    return () => clearTimeout(id);
+  }, [query]);
+
+  // close suggestion dropdown on outside click
+  useEffect(() => {
+    const onClick = (e) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, []);
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    router.push(query.trim() ? `/?q=${encodeURIComponent(query.trim())}` : "/");
+    setShowSuggestions(false);
+    setMenuOpen(false);
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-base/95 backdrop-blur border-b border-base-line">
       <div className="trace-line" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center gap-4 h-16">
           <Link href="/" className="flex items-center gap-2 shrink-0">
             <span className="w-8 h-8 rounded-sm border border-gold/60 flex items-center justify-center text-gold font-mono text-sm">
               DK
             </span>
-            <span className="font-display text-lg tracking-wide text-ink">
+            <span className="font-display text-lg tracking-wide text-ink hidden sm:inline">
               دایموند کالا
             </span>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-6 font-body text-sm text-ink-muted">
-            {categories.slice(0, 6).map((c) => (
+          <div ref={searchBoxRef} className="relative hidden md:block flex-1 max-w-md">
+            <form onSubmit={handleSearch}>
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onFocus={() => setShowSuggestions(true)}
+                placeholder="جستجو در میان محصولات فروشگاه..."
+                className="w-full bg-base-panel border border-base-line rounded-sm px-4 py-2 text-sm text-ink focus:outline-none focus:border-gold"
+              />
+            </form>
+
+            {showSuggestions && suggestions.length > 0 && (
+              <div className="absolute top-full mt-2 w-full bg-base-panel border border-base-line rounded-sm shadow-lg overflow-hidden z-50">
+                {suggestions.map((p) => (
+                  <Link
+                    key={p._id}
+                    href={`/product/${p._id}`}
+                    onClick={() => setShowSuggestions(false)}
+                    className="flex items-center gap-3 px-4 py-2.5 hover:bg-gold-soft/10 transition-colors"
+                  >
+                    <div className="w-10 h-10 shrink-0 bg-base rounded-sm overflow-hidden flex items-center justify-center">
+                      {(p.images?.[0] || p.image) && (
+                        <img src={p.images?.[0] || p.image} alt={p.name} className="max-w-full max-h-full object-contain" />
+                      )}
+                    </div>
+                    <span className="text-sm text-ink flex-1 truncate">{p.name}</span>
+                    <span className="text-xs text-gold font-mono shrink-0">{p.price.toLocaleString()}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <nav className="hidden lg:flex items-center gap-5 font-body text-sm text-ink-muted mr-auto">
+            {categories.slice(0, 5).map((c) => (
               <Link
-                key={c.slug}
-                href={`/?category=${c.slug}`}
-                className="hover:text-gold transition-colors"
+                key={c}
+                href={`/category/${encodeURIComponent(c)}`}
+                className="hover:text-gold transition-colors whitespace-nowrap"
               >
-                {c.label}
+                {c}
               </Link>
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 mr-auto lg:mr-0">
             <ThemeToggle />
 
             <Link
@@ -118,15 +188,25 @@ export default function Navbar() {
 
         {menuOpen && (
           <div className="lg:hidden pb-4 fade-up">
+            <form onSubmit={handleSearch} className="mb-4">
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="جستجو در فروشگاه..."
+                className="w-full bg-base-panel border border-base-line rounded-sm px-4 py-2 text-sm text-ink focus:outline-none focus:border-gold"
+              />
+            </form>
+
             <div className="grid grid-cols-2 gap-2 mb-4">
               {categories.map((c) => (
                 <Link
-                  key={c.slug}
-                  href={`/?category=${c.slug}`}
+                  key={c}
+                  href={`/category/${encodeURIComponent(c)}`}
                   onClick={() => setMenuOpen(false)}
                   className="text-sm text-ink-muted border border-base-line rounded-sm px-3 py-2 hover:border-gold hover:text-gold transition-colors"
                 >
-                  {c.label}
+                  {c}
                 </Link>
               ))}
             </div>
@@ -183,11 +263,7 @@ function CartGlyph() {
 function MenuGlyph({ open }) {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-      {open ? (
-        <path d="M6 6l12 12M18 6L6 18" />
-      ) : (
-        <path d="M3 6h18M3 12h18M3 18h18" />
-      )}
+      {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M3 6h18M3 12h18M3 18h18" />}
     </svg>
   );
 }

@@ -65,12 +65,58 @@ export default function AdminOrdersPage() {
           {orders.map((o) => (
             <div key={o._id} className="bg-base-panel border border-base-line rounded-sm p-5">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                <span className="font-mono text-ink-faint text-sm">#{o._id.slice(-6)}</span>
-                <span className="text-ink text-sm">{o.receiver?.fullName} — {o.receiver?.city}</span>
+                <span className="font-mono text-ink-faint text-sm">
+                  {o.orderNumber || `#${o._id.slice(-6)}`}
+                </span>
+                <span className="text-ink text-sm">{o.receiver?.fullName}</span>
                 <span className="font-mono text-gold">{o.totalPrice.toLocaleString()} تومان</span>
                 <span className={`text-xs px-2 py-1 rounded-sm border ${statusCls[o.status]}`}>
                   {statusOptions.find((s) => s.value === o.status)?.label}
                 </span>
+                <span className="text-ink-faint text-xs font-mono">
+                  {new Date(o.createdAt).toLocaleString("fa-IR", { dateStyle: "short", timeStyle: "short" })}
+                </span>
+              </div>
+
+              <div className="bg-base border border-base-line rounded-sm px-4 mb-4">
+                {o.items?.map((item, idx) => (
+                  <div key={idx} className="spec-row">
+                    <span className="text-ink-muted">{item.title} × {item.quantity}</span>
+                    <span className="text-ink">{(item.price * item.quantity).toLocaleString()} تومان</span>
+                  </div>
+                ))}
+                <div className="spec-row">
+                  <span className="text-ink-muted">روش تحویل</span>
+                  <span className="text-ink">{o.deliveryMethod === "pickup" ? "تحویل حضوری" : "ارسال با پیک (پس‌کرایه)"}</span>
+                </div>
+                <div className="spec-row">
+                  <span className="text-ink-muted">هزینه ارسال</span>
+                  <span className="text-ink">
+                    {o.deliveryMethod === "pickup" ? "رایگان" : "پس‌کرایه — توسط گیرنده به پیک پرداخت می‌شود"}
+                  </span>
+                </div>
+                <div className="spec-row">
+                  <span className="text-ink-muted">تلفن</span>
+                  <span className="text-ink" dir="ltr">{o.receiver?.phone || "—"}</span>
+                </div>
+                <div className="spec-row">
+                  <span className="text-ink-muted">استان / شهر</span>
+                  <span className="text-ink">{o.receiver?.province || "—"} / {o.receiver?.city || "—"}</span>
+                </div>
+                <div className="spec-row">
+                  <span className="text-ink-muted">کد پستی</span>
+                  <span className="text-ink" dir="ltr">{o.receiver?.postalCode || "—"}</span>
+                </div>
+                <div className="spec-row">
+                  <span className="text-ink-muted">آدرس</span>
+                  <span className="text-ink">{o.receiver?.address || "—"}</span>
+                </div>
+                {o.receiver?.notes && (
+                  <div className="spec-row">
+                    <span className="text-ink-muted">توضیحات</span>
+                    <span className="text-ink">{o.receiver.notes}</span>
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-3">

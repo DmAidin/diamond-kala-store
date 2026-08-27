@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import EmptyState from "../../components/EmptyState";
+import { ListSkeleton, OrderRowSkeleton } from "../../components/Skeleton";
 
 const statusMap = {
   pending: { label: "در انتظار پرداخت", cls: "text-signal-warn border-signal-warn" },
@@ -34,9 +36,15 @@ export default function OrdersPage() {
       </div>
 
       {loading ? (
-        <p className="text-ink-muted">در حال بارگذاری...</p>
+        <ListSkeleton rows={3} Row={OrderRowSkeleton} />
       ) : orders.length === 0 ? (
-        <p className="text-ink-muted">هنوز سفارشی ثبت نکرده‌اید.</p>
+        <EmptyState
+          icon="box"
+          title="هنوز سفارشی ثبت نکرده‌اید"
+          text="بعد از اولین خرید، سفارش‌هایتان اینجا نمایش داده می‌شود."
+          actionHref="/"
+          actionLabel="مشاهده محصولات"
+        />
       ) : (
         <div className="space-y-4">
           {orders.map((order) => {
@@ -49,10 +57,13 @@ export default function OrdersPage() {
               >
                 <div className="flex items-center justify-between mb-3">
                   <span className="font-mono text-ink-faint text-sm">
-                    سفارش #{order._id.slice(-6)}
+                    {order.orderNumber || `سفارش #${order._id.slice(-6)}`}
                   </span>
                   <span className={`text-xs px-2 py-1 rounded-sm border ${s.cls}`}>{s.label}</span>
                 </div>
+                <p className="text-ink-faint text-xs font-mono mb-3">
+                  {new Date(order.createdAt).toLocaleString("fa-IR", { dateStyle: "long", timeStyle: "short" })}
+                </p>
                 <div className="text-sm text-ink-muted space-y-1 mb-3">
                   {order.items.map((item, idx) => (
                     <div key={idx} className="flex justify-between">

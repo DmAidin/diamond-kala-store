@@ -13,9 +13,18 @@ const OrderItemSchema = new mongoose.Schema(
 const OrderSchema = new mongoose.Schema(
   {
     userId: { type: String, required: true, index: true },
+    // human-readable, sequential order reference — e.g. DK-260808-0007.
+    // Distinct from ZarinPal's payment refId and from the courier's
+    // trackingCode; this is the number customers and admins use to talk
+    // about the order itself.
+    orderNumber: { type: String, unique: true, sparse: true },
     items: { type: [OrderItemSchema], required: true },
     subtotal: { type: Number, required: true },
     discount: { type: Number, default: 0 },
+    // "pickup" = customer collects in person (no fee); "courier" = home
+    // delivery, carries a flat shippingCost added on top of the items total
+    deliveryMethod: { type: String, enum: ["pickup", "courier"], default: "courier" },
+    shippingCost: { type: Number, default: 0 },
     totalPrice: { type: Number, required: true },
     couponCode: { type: String, default: "" },
     // pending    -> waiting for the customer to complete payment at the gateway

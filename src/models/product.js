@@ -13,22 +13,27 @@ const ProductSchema = new mongoose.Schema(
       required: [true, "Product price is required"],
       min: [0, "Price can't be negative"],
     },
-    image: {
-      type: String,
-      required: [true, "Product image URL is required"],
-      trim: true,
+    images: {
+      type: [String],
+      required: [true, "At least one product image is required"],
+      validate: {
+        validator: (arr) => Array.isArray(arr) && arr.length > 0,
+        message: "At least one product image is required",
+      },
     },
     description: {
       type: String,
       trim: true,
-      maxlength: [1000, "Description can't be more than 1000 characters"],
+      maxlength: [1500, "Description can't be more than 1500 characters"],
       default: "",
     },
+    // Free-text category so the store can carry any kind of product, not
+    // just a fixed list — admins type a category and it becomes filterable
+    // automatically once at least one product uses it.
     category: {
       type: String,
       trim: true,
-      enum: ["cpu", "gpu", "motherboard", "ram", "storage", "cooling", "psu", "case", "other"],
-      default: "other",
+      default: "متفرقه",
     },
     brand: {
       type: String,
@@ -41,15 +46,12 @@ const ProductSchema = new mongoose.Schema(
       default: 0,
     },
     specs: {
-      // free-form key/value technical spec sheet, e.g. { "هسته": "8", "فرکانس پایه": "3.6GHz" }
       type: Map,
       of: String,
       default: {},
     },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
 const Product = mongoose.models.Product || mongoose.model("Product", ProductSchema);

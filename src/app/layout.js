@@ -1,11 +1,14 @@
 import "./globals.css";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Fraunces, JetBrains_Mono } from "next/font/google";
 import { Providers } from "./providers";
 import { ThemeProvider } from "./theme-provider";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import ChatWidget from "./components/ChatWidget";
+import VisitTracker from "./components/VisitTracker";
+import MobileTabBar from "./components/MobileTabBar";
 
-const display = Space_Grotesk({
+const display = Fraunces({
   subsets: ["latin"],
   variable: "--font-display",
   weight: ["500", "700"],
@@ -18,8 +21,19 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "دایموند کالا | فروشگاه قطعات کامپیوتر",
-  description: "پردازنده، کارت گرافیک، مادربرد و قطعات کامپیوتر با گارانتی معتبر",
+  title: {
+    default: "دایموند کالا | فروشگاه اینترنتی خرید آنلاین انواع کالا",
+    template: "%s | دایموند کالا",
+  },
+  description:
+    "دایموند کالا، فروشگاه اینترنتی خرید آنلاین انواع کالا با قیمت مصرف‌کننده، ضمانت اصالت کالا، ارسال سریع و پرداخت امن از طریق درگاه بانکی.",
+  keywords: ["فروشگاه اینترنتی", "خرید آنلاین", "خرید اینترنتی کالا", "دایموند کالا"],
+  openGraph: {
+    title: "دایموند کالا | فروشگاه اینترنتی خرید آنلاین انواع کالا",
+    description: "خرید آنلاین انواع کالا با ضمانت اصالت، ارسال سریع و پرداخت امن.",
+    type: "website",
+    locale: "fa_IR",
+  },
 };
 
 export default function RootLayout({ children }) {
@@ -40,8 +54,11 @@ export default function RootLayout({ children }) {
         <ThemeProvider>
           <Providers>
             <Navbar />
-            <div className="flex-1">{children}</div>
+            <div className="flex-1 pb-20 lg:pb-0">{children}</div>
             <Footer />
+            <ChatWidget />
+            <VisitTracker />
+            <MobileTabBar />
           </Providers>
         </ThemeProvider>
       </body>

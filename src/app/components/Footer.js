@@ -12,7 +12,7 @@ export default function Footer() {
             <span className="font-display text-ink">دایموند کالا</span>
           </div>
           <p className="text-ink-muted leading-6">
-            فروشگاه تخصصی قطعات کامپیوتر — پردازنده، کارت گرافیک، مادربرد و لوازم جانبی، با قیمت مصرف‌کننده و گارانتی معتبر.
+            فروشگاه اینترنتی خرید آنلاین انواع کالا، با قیمت مصرف‌کننده، ارسال سریع و ضمانت اصالت.
           </p>
         </div>
         <div>

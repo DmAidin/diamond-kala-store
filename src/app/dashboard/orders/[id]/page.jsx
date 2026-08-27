@@ -32,16 +32,20 @@ export default function OrderDetailPage({ params }) {
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="font-display text-2xl text-ink">سفارش #{order._id.slice(-6)}</h1>
+        <h1 className="font-display text-2xl text-ink">{order.orderNumber || `سفارش #${order._id.slice(-6)}`}</h1>
         <Link href="/dashboard/orders" className="text-sm text-ink-muted hover:text-gold">بازگشت به سفارش‌ها</Link>
       </div>
 
-      <div className="flex items-center gap-3 mb-8">
+      <div className="flex items-center gap-3 mb-2">
         <span className={`text-xs px-3 py-1 rounded-sm border ${s.cls}`}>{s.label}</span>
         {order.trackingCode && (
           <span className="text-xs font-mono text-ink-muted">کد رهگیری پستی: {order.trackingCode}</span>
         )}
       </div>
+
+      <p className="text-ink-faint text-xs font-mono mb-8">
+        تاریخ ثبت سفارش: {new Date(order.createdAt).toLocaleString("fa-IR", { dateStyle: "long", timeStyle: "short" })}
+      </p>
 
       <div className="bg-base-panel border border-base-line rounded-sm p-5 mb-6">
         <h2 className="font-display text-sm text-ink mb-3">اقلام سفارش</h2>
@@ -62,6 +66,16 @@ export default function OrderDetailPage({ params }) {
               <span className="font-mono">−{order.discount.toLocaleString()}</span>
             </div>
           )}
+          <div className="flex justify-between text-ink-muted">
+            <span>روش تحویل</span>
+            <span>{order.deliveryMethod === "pickup" ? "تحویل حضوری" : "ارسال با پیک (پس‌کرایه)"}</span>
+          </div>
+          <div className="flex justify-between text-ink-muted">
+            <span>هزینه ارسال</span>
+            <span className="text-xs">
+              {order.deliveryMethod === "pickup" ? "رایگان" : "پس‌کرایه — پرداخت به پیک"}
+            </span>
+          </div>
           <div className="flex justify-between text-ink font-semibold">
             <span>مبلغ نهایی</span>
             <span className="font-mono text-gold">{order.totalPrice.toLocaleString()} تومان</span>
